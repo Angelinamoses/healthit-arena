@@ -1,13 +1,4 @@
-
-export type Challenge = {
-  id: number;
-  slug: string;
-  title: string;
-  category: string;
-  difficulty: "Easy" | "Medium" | "Hard";
-  description: string;
-  points: number;
-};
+import type { Challenge } from "@/types/challenge";
 
 export const challenges: Challenge[] = [
   {
