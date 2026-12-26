@@ -1,9 +1,10 @@
 
+import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import ChallengeList from "@/components/problems/challenge-list";
 import type { Challenge } from "@/types/challenge";
 
-export default async function ProblemsPage() {
+async function ChallengeData() {
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -29,4 +30,20 @@ export default async function ProblemsPage() {
   const challenges: Challenge[] = data ?? [];
 
   return <ChallengeList challenges={challenges} />;
+}
+
+export default function ProblemsPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#0b1120] text-white p-8">
+          <p className="text-cyan-400 animate-pulse">
+            Loading challenges...
+          </p>
+        </main>
+      }
+    >
+      <ChallengeData />
+    </Suspense>
+  );
 }
