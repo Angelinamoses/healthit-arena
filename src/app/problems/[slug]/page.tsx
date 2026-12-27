@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import type { Challenge } from "@/types/challenge";
+import ChallengeSubmissionForm from "@/components/problems/challenge-submission-form";
 
 // Fetch the challenge using its URL slug.
 async function ChallengeData({
@@ -54,6 +55,11 @@ async function ChallengeData({
         <p className="text-slate-300 leading-7">
           {challenge.description}
         </p>
+
+        <ChallengeSubmissionForm
+          challengeId={challenge.id}
+          challengeSlug={challenge.slug}
+        />
       </div>
     </main>
   );
