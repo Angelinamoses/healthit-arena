@@ -5,10 +5,8 @@ import { createClient } from "@/lib/supabase/client";
 
 export default function SubmissionReviewActions({
   submissionId,
-  onReviewed,
 }: {
   submissionId: string;
-  onReviewed: () => void;
 }) {
   const [feedback, setFeedback] = useState("");
   const [busy, setBusy] = useState(false);
@@ -32,7 +30,7 @@ export default function SubmissionReviewActions({
       return;
     }
 
-    onReviewed();
+    window.location.reload();
   }
 
   return (
