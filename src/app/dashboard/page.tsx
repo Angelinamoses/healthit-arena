@@ -33,10 +33,12 @@ async function DashboardContent() {
 
   const { data: submissions, error: submissionError } = await supabase
     .from("submissions")
-    .select("id, submission_type, answer, status, points_awarded, created_at, challenges(title, slug)")
+    .select("id, submission_type, answer, status, points_awarded, reviewer_feedback, reviewed_at, created_at, challenges(title, slug)")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(10);
+
+  const { data: isAdmin } = await supabase.rpc("is_current_user_admin");
 
   const displayName =
     profile?.full_name ||
@@ -84,7 +86,12 @@ async function DashboardContent() {
             </p>
           )}
 
-          <div className="mt-8">
+          <div className="mt-8 flex flex-wrap gap-3">
+            {isAdmin && (
+              <Link href="/admin/submissions" className="inline-flex rounded-lg border border-cyan-500/50 px-5 py-3 font-semibold text-cyan-300 transition hover:bg-cyan-500/10">
+                Review submissions
+              </Link>
+            )}
             <Link
               href="/problems"
               className="inline-flex rounded-lg bg-cyan-500 px-5 py-3 font-semibold text-slate-950 transition hover:bg-cyan-400"
@@ -126,6 +133,11 @@ async function DashboardContent() {
                     <p className="mt-3 text-sm text-cyan-300">+{submission.points_awarded} points awarded</p>
                   )}
                   <p className="mt-3 line-clamp-2 whitespace-pre-wrap break-words text-sm text-slate-400">{submission.answer}</p>
+                  {submission.reviewer_feedback && (
+                    <p className="mt-3 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-300">
+                      <span className="font-semibold text-cyan-300">Reviewer feedback: </span>{submission.reviewer_feedback}
+                    </p>
+                  )}
                   {submission.challenges?.slug && (
                     <Link href={`/problems/${submission.challenges.slug}`} className="mt-3 inline-block text-sm text-cyan-400 hover:text-cyan-300">
                       Open challenge
