@@ -24,6 +24,20 @@ class McqEvaluator:
                 evidence={"configuration_error": config_error},
             )
 
+        pass_percentage = configuration.get("pass_percentage", 100)
+        if (
+            isinstance(pass_percentage, bool)
+            or not isinstance(pass_percentage, (int, float))
+            or not 0 <= pass_percentage <= 100
+        ):
+            return StageResult(
+                stage_key=stage.stage_key,
+                evaluator_type=self.evaluator_type,
+                status="error",
+                feedback="The challenge contains an invalid MCQ pass percentage.",
+                evidence={"configuration_error": "pass_percentage must be between 0 and 100"},
+            )
+
         try:
             submitted_answers = self._parse_answer(answer)
         except ValueError as exc:
@@ -83,7 +97,7 @@ class McqEvaluator:
 
         score = round((earned_weight / total_weight) * 100, 2)
         max_score = 100.0
-        passed = score >= float(configuration.get("pass_percentage", 100))
+        passed = score >= float(pass_percentage)
         feedback = (
             f"You answered {sum(1 for item in question_results if item['is_correct'])} "
             f"of {len(questions)} question(s) completely correctly. "
