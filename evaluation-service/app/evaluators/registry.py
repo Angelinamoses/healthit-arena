@@ -24,3 +24,11 @@ class EvaluatorRegistry:
 
     def supported_types(self) -> list[str]:
         return sorted(self._evaluators.keys())
+
+from app.evaluators.json_schema import JsonSchemaEvaluator
+
+
+def build_default_registry() -> EvaluatorRegistry:
+    registry = EvaluatorRegistry()
+    registry.register(JsonSchemaEvaluator())
+    return registry
