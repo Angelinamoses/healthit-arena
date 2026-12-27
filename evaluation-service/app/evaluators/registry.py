@@ -1,5 +1,7 @@
 from app.evaluators.base import Evaluator
 from app.schemas import EvaluatorType
+from app.evaluators.json_schema import JsonSchemaEvaluator
+from app.evaluators.mcq import McqEvaluator
 
 
 class EvaluatorRegistry:
@@ -25,10 +27,9 @@ class EvaluatorRegistry:
     def supported_types(self) -> list[str]:
         return sorted(self._evaluators.keys())
 
-from app.evaluators.json_schema import JsonSchemaEvaluator
-
 
 def build_default_registry() -> EvaluatorRegistry:
     registry = EvaluatorRegistry()
     registry.register(JsonSchemaEvaluator())
+    registry.register(McqEvaluator())
     return registry
