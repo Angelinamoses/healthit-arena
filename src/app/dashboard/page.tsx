@@ -31,7 +31,14 @@ async function DashboardContent() {
     console.error("Failed to load learner profile:", profileError.message);
   }
 
-  const { data: submissions, error: submissionError } = await supabase\n    .from("submissions")\n    .select("id, submission_type, answer, status, points_awarded, created_at, challenges(title, slug)")\n    .eq("user_id", user.id)\n    .order("created_at", { ascending: false })\n    .limit(10);\n\n  const displayName =
+  const { data: submissions, error: submissionError } = await supabase
+    .from("submissions")
+    .select("id, submission_type, answer, status, points_awarded, created_at, challenges(title, slug)")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(10);
+
+  const displayName =
     profile?.full_name ||
     (typeof user.user_metadata?.full_name === "string"
       ? user.user_metadata.full_name
@@ -136,7 +143,8 @@ async function DashboardContent() {
             <p className="mt-4 text-sm text-amber-400">Submission history is temporarily unavailable.</p>
           )}
         </section>
-\n        <ProfileEditor
+
+        <ProfileEditor
           userId={user.id}
           initialFullName={profile?.full_name ?? displayName}
           initialUsername={profile?.username ?? ""}
