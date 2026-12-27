@@ -64,10 +64,7 @@ async function AdminSubmissionsContent() {
                   {submission.answer}
                 </pre>
 
-                <SubmissionReviewActions
-                  submissionId={submission.id}
-                  onReviewed={() => window.location.reload()}
-                />
+                <SubmissionReviewActions submissionId={submission.id} />
               </article>
             ))}
           </div>
