@@ -6,7 +6,7 @@ from app.schemas import JsonEvaluationRequest, StageResult
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.2.0",
+    version="0.3.0",
     description="Evaluation API for HealthIT Arena.",
 )
 
@@ -54,6 +54,29 @@ async def evaluate_json(request: JsonEvaluationRequest) -> StageResult:
         raise HTTPException(
             status_code=501,
             detail="JSON Schema evaluator is not available.",
+        ) from exc
+
+    return await evaluator.evaluate(request.answer, request.stage)
+
+
+@app.post(
+    "/evaluate/mcq",
+    response_model=StageResult,
+    tags=["Evaluation"],
+)
+async def evaluate_mcq(request: JsonEvaluationRequest) -> StageResult:
+    if request.stage.evaluator_type != "mcq":
+        raise HTTPException(
+            status_code=422,
+            detail="This endpoint only accepts the mcq evaluator type.",
+        )
+
+    try:
+        evaluator = registry.get("mcq")
+    except LookupError as exc:
+        raise HTTPException(
+            status_code=501,
+            detail="MCQ evaluator is not available.",
         ) from exc
 
     return await evaluator.evaluate(request.answer, request.stage)
