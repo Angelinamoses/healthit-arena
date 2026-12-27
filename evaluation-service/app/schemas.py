@@ -52,3 +52,8 @@ class EvaluationResponse(BaseModel):
     stage_results: list[StageResult]
     evaluator_version: str
     rubric_version: str | None = None
+
+class JsonEvaluationRequest(BaseModel):
+    answer: str = Field(min_length=1, max_length=20000)
+    stage: EvaluationStageConfig
+
