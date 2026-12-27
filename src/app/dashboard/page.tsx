@@ -4,10 +4,9 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import LogoutButton from "@/components/auth/logout-button";
+import ProfileEditor from "@/components/profile/profile-editor";
 
 async function DashboardContent() {
-  // Defer request-specific authentication and data reads until request time.
-  // This also allows runtime values such as Date.now() used by dependencies.
   await io();
 
   const supabase = await createClient();
@@ -64,15 +63,11 @@ async function DashboardContent() {
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-5">
               <p className="text-sm text-slate-400">Total points</p>
-              <p className="mt-2 text-3xl font-bold">
-                {profile?.total_points ?? 0}
-              </p>
+              <p className="mt-2 text-3xl font-bold">{profile?.total_points ?? 0}</p>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-5">
               <p className="text-sm text-slate-400">Challenges solved</p>
-              <p className="mt-2 text-3xl font-bold">
-                {profile?.challenges_solved ?? 0}
-              </p>
+              <p className="mt-2 text-3xl font-bold">{profile?.challenges_solved ?? 0}</p>
             </div>
           </div>
 
@@ -91,6 +86,13 @@ async function DashboardContent() {
             </Link>
           </div>
         </section>
+
+        <ProfileEditor
+          userId={user.id}
+          initialFullName={profile?.full_name ?? displayName}
+          initialUsername={profile?.username ?? ""}
+          initialAvatarUrl={profile?.avatar_url ?? null}
+        />
       </div>
     </main>
   );
