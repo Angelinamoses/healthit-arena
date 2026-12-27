@@ -1,9 +1,15 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import LogoutButton from "@/components/auth/logout-button";
 
-export default async function DashboardPage() {
+async function DashboardContent() {
+  // Defer request-specific authentication and data reads until request time.
+  // This also allows runtime values such as Date.now() used by dependencies.
+  await io();
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -16,7 +22,9 @@ export default async function DashboardPage() {
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("full_name, username, avatar_url, total_points, challenges_solved, created_at")
+    .select(
+      "full_name, username, avatar_url, total_points, challenges_solved, created_at"
+    )
     .eq("id", user.id)
     .maybeSingle();
 
@@ -52,21 +60,28 @@ export default async function DashboardPage() {
           {profile?.username && (
             <p className="mt-1 text-sm text-cyan-400">@{profile.username}</p>
           )}
+
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-5">
               <p className="text-sm text-slate-400">Total points</p>
-              <p className="mt-2 text-3xl font-bold">{profile?.total_points ?? 0}</p>
+              <p className="mt-2 text-3xl font-bold">
+                {profile?.total_points ?? 0}
+              </p>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-5">
               <p className="text-sm text-slate-400">Challenges solved</p>
-              <p className="mt-2 text-3xl font-bold">{profile?.challenges_solved ?? 0}</p>
+              <p className="mt-2 text-3xl font-bold">
+                {profile?.challenges_solved ?? 0}
+              </p>
             </div>
           </div>
+
           {profileError && (
             <p className="mt-5 text-sm text-amber-400">
               Your account is signed in, but profile details could not be loaded.
             </p>
           )}
+
           <div className="mt-8">
             <Link
               href="/problems"
@@ -78,5 +93,23 @@ export default async function DashboardPage() {
         </section>
       </div>
     </main>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#0b1120] px-4 py-12 text-white">
+          <div className="mx-auto max-w-5xl">
+            <p className="animate-pulse text-cyan-400">
+              Loading your dashboard...
+            </p>
+          </div>
+        </main>
+      }
+    >
+      <DashboardContent />
+    </Suspense>
   );
 }
